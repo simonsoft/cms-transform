@@ -33,6 +33,7 @@ import se.simonsoft.cms.item.CmsRepository;
 import se.simonsoft.cms.item.indexing.IdStrategy;
 import se.simonsoft.cms.item.info.CmsItemLookup;
 import se.simonsoft.cms.item.info.CmsRepositoryLookup;
+import se.simonsoft.cms.item.naming.CmsItemNameFactory;
 import se.simonsoft.cms.reporting.ReportingConfiguration;
 import se.simonsoft.cms.reporting.SearchCore;
 import se.simonsoft.cms.reporting.solrj.SearchCoreRepositemSolrj;
@@ -107,6 +108,11 @@ public class TestTransformProducer {
 	@Produces @RequestScoped
 	Map<CmsRepository, CmsItemLookup> lookups(CmsRepository repository, CmsItemLookup lookup) {
 		return Map.of(repository, lookup);
+	}
+
+	@Produces @Singleton
+	CmsItemNameFactory itemNames(Map<CmsRepository, CmsItemLookup> lookups) {
+		return new CmsItemNameFactory(lookups);
 	}
 
 	@Produces @RequestScoped
