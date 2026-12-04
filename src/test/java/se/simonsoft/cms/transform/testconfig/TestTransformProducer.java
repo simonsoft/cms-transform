@@ -38,6 +38,8 @@ import se.simonsoft.cms.reporting.ReportingConfiguration;
 import se.simonsoft.cms.reporting.SearchCore;
 import se.simonsoft.cms.reporting.solrj.SearchCoreRepositemSolrj;
 import se.simonsoft.cms.xmlsource.SaxonConfiguration;
+import se.simonsoft.cms.xmlsource.handler.XmlSourceReader;
+import se.simonsoft.cms.xmlsource.handler.s9api.XmlSourceReaderS9api;
 import se.simonsoft.cms.xmlsource.transform.TransformStylesheetSource;
 import se.simonsoft.cms.xmlsource.transform.TransformStylesheetSourceConfig;
 import se.simonsoft.cms.xmlsource.transform.TransformerServiceFactory;
@@ -55,6 +57,16 @@ public class TestTransformProducer {
 	Processor processor() {
 		return new SaxonConfiguration(Set.of(new GetChecksum(), new GetPegRev(),
 				new WithPegRev(), new GetLogicalId())).get();
+	}
+
+	@Produces @Singleton
+	XmlSourceReaderS9api reader(Processor processor) {
+		return new XmlSourceReaderS9api(processor);
+	}
+
+	@Produces @Singleton
+	TransformerServiceFactory transformers(Processor processor, XmlSourceReader reader, TransformStylesheetSource stylesheets) {
+		return new TransformerServiceFactory(processor, reader, stylesheets);
 	}
 
 	@Produces @Singleton
