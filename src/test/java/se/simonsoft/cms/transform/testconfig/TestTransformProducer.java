@@ -24,6 +24,7 @@ import com.fasterxml.jackson.databind.ObjectWriter;
 import io.smallrye.common.annotation.Identifier;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.enterprise.inject.Produces;
+import jakarta.enterprise.inject.Typed;
 import jakarta.inject.Named;
 import jakarta.inject.Singleton;
 import net.sf.saxon.s9api.Processor;
@@ -34,8 +35,13 @@ import se.simonsoft.cms.item.indexing.IdStrategy;
 import se.simonsoft.cms.item.info.CmsItemLookup;
 import se.simonsoft.cms.item.info.CmsRepositoryLookup;
 import se.simonsoft.cms.item.naming.CmsItemNameFactory;
+import se.simonsoft.cms.reporting.CmsItemLookupReporting;
 import se.simonsoft.cms.reporting.ReportingConfiguration;
+import se.simonsoft.cms.reporting.ReportingConfigurationDefault;
 import se.simonsoft.cms.reporting.SearchCore;
+import se.simonsoft.cms.reporting.repositem.CmsItemLookupRepositem;
+import se.simonsoft.cms.reporting.repositem.CmsItemSearch;
+import se.simonsoft.cms.reporting.repositem.CmsItemSearchRepositem;
 import se.simonsoft.cms.reporting.solrj.SearchCoreRepositemSolrj;
 import se.simonsoft.cms.xmlsource.SaxonConfiguration;
 import se.simonsoft.cms.xmlsource.handler.XmlSourceReader;
@@ -115,6 +121,24 @@ public class TestTransformProducer {
 	@Produces @Singleton @Identifier("repositem")
 	SearchCore searchCore(@Named("repositem") SolrClient client, IdStrategy idStrategy) {
 		return new SearchCoreRepositemSolrj(client, idStrategy);
+	}
+
+	@Produces @Singleton
+	CmsItemSearchRepositem search(@Identifier("repositem") SearchCore core,
+			@Named("config:se.simonsoft.cms.hostname") String hostname,
+			@Named("config:se.simonsoft.cms.repoparent") String parent,
+			IdStrategy ids, Map<CmsRepository, ReportingConfiguration> configurations) {
+		return new CmsItemSearchRepositem(core, hostname, parent, ids, configurations);
+	}
+
+	@Produces @RequestScoped
+	ReportingConfiguration configuration(CmsRepository repository, CmsRepositoryLookup repositories, ObjectReader reader) {
+		return new ReportingConfigurationDefault(repository, repositories, reader);
+	}
+
+	@Produces @RequestScoped @Typed(CmsItemLookupReporting.class)
+	CmsItemLookupReporting reportingLookup(CmsItemSearch search, CmsRepository repository) {
+		return new CmsItemLookupRepositem(search, repository);
 	}
 
 	@Produces @RequestScoped
