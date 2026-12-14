@@ -118,13 +118,13 @@ public class TestTransformProducer {
 		return parent;
 	}
 
-	@Produces @Singleton @Identifier("repositem")
+	@Produces @Singleton
 	SearchCore searchCore(@Named("repositem") SolrClient client, IdStrategy idStrategy) {
 		return new SearchCoreRepositemSolrj(client, idStrategy);
 	}
 
 	@Produces @Singleton
-	CmsItemSearchRepositem search(@Identifier("repositem") SearchCore core,
+	CmsItemSearchRepositem search(SearchCore core,
 			@Named("config:se.simonsoft.cms.hostname") String hostname,
 			@Named("config:se.simonsoft.cms.repoparent") String parent,
 			IdStrategy ids, Map<CmsRepository, ReportingConfiguration> configurations) {
