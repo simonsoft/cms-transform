@@ -15,11 +15,7 @@
  */
 package se.simonsoft.cms.transform.service;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.Assert.*;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
@@ -31,72 +27,34 @@ import java.util.Set;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import io.quarkus.test.junit.QuarkusTest;
+import se.simonsoft.cms.transform.testconfig.SvnDatasetTest;
 
-import net.sf.saxon.s9api.Processor;
-import se.repos.testing.indexing.ReposTestIndexing;
-import se.simonsoft.cms.backend.filexml.FilexmlCommit;
-import se.simonsoft.cms.backend.filexml.FilexmlSourceClasspath;
+import jakarta.inject.Inject;
 import se.simonsoft.cms.item.CmsItem;
 import se.simonsoft.cms.item.CmsItemId;
 import se.simonsoft.cms.item.CmsItemLock;
 import se.simonsoft.cms.item.CmsItemPath;
-import se.simonsoft.cms.item.CmsRepository;
 import se.simonsoft.cms.item.RepoRevision;
 import se.simonsoft.cms.item.impl.CmsItemIdArg;
-import se.simonsoft.cms.item.info.CmsItemLookup;
 import se.simonsoft.cms.item.info.CmsItemNotFoundException;
-import se.simonsoft.cms.item.info.CmsRepositoryLookup;
 import se.simonsoft.cms.transform.config.databind.TransformConfig;
 import se.simonsoft.cms.transform.config.databind.TransformConfigOptions;
 import se.simonsoft.cms.transform.config.databind.TransformImportOptions;
 import se.simonsoft.cms.transform.schema.TransformSchemaValidationException;
 import se.simonsoft.cms.transform.schema.TransformSchemaValidationIssue;
-import se.simonsoft.cms.transform.testconfig.TestFileXmlSetUp;
-import se.simonsoft.cms.transform.testconfig.TestTransformSchemaService;
-import se.simonsoft.cms.xmlsource.handler.s9api.XmlSourceReaderS9api;
-import se.simonsoft.cms.xmlsource.transform.TransformerServiceFactory;
 import se.simonsoft.cms.xmlsource.validation.SchemaValidationError;
 
-public class TransformServiceXslSchemaTest {
+@QuarkusTest
+public class TransformServiceXslSchemaTest extends SvnDatasetTest {
 
-	private ReposTestIndexing indexing;
-	private TestFileXmlSetUp testSetUp;
-	private CmsRepository repo;
-	private CmsItemLookup lookup;
-	private CmsRepositoryLookup repoLookup;
-	private FilexmlCommit commit;
-	private TransformerServiceFactory transformerServiceFactory;
-	private XmlSourceReaderS9api sourceReader;
-
-	private TransformService transformService;
+	@Inject TransformService transformService;
 
 	private static final String transformTestDoc = "x-svn:///svn/repo1/doc/transform-test.xml";
 	private static final String transformTestMap = "x-svn:///svn/repo1/doc/transform-test-map.ditamap";
 	private static final String transformTestDocStrict = "x-svn:///svn/repo1/strict/transform-test.xml";
 
-	@Before
-	public void setup() throws Exception {
-		testSetUp = new TestFileXmlSetUp(new CmsRepository("http://cmshostname:123/svn/repo1"),
-				new FilexmlSourceClasspath("se/simonsoft/cms/transform/datasets/repo1"));
-		repo = testSetUp.getRepo();
-		commit = testSetUp.getCommit();
-		indexing = testSetUp.getIndexing();
-		lookup = indexing.getContext().getInstance(CmsItemLookup.class);
-		repoLookup = indexing.getContext().getInstance(CmsRepositoryLookup.class);
-		transformerServiceFactory = indexing.getContext().getInstance(TransformerServiceFactory.class);
-		sourceReader = indexing.getContext().getInstance(XmlSourceReaderS9api.class);
-		Processor processor = indexing.getContext().getInstance(Processor.class);
-
-		transformService = new TransformServiceXsl(commit, lookup, null, repoLookup, transformerServiceFactory, sourceReader, null, new TestTransformSchemaService(processor));
-	}
-
-	@After
-	public void tearDown() {
-		indexing.tearDown();
-	}
 
 	private TransformConfig getConfig(Map<String, String> params) {
 		Map<String, String> optionsParams = new HashMap<String, String>();
@@ -378,7 +336,8 @@ public class TransformServiceXslSchemaTest {
 
 	@Test
 	public void testSchemaServiceNotConfigured() throws Exception {
-		TransformService transformServiceNoSchema = new TransformServiceXsl(commit, lookup, null, repoLookup, transformerServiceFactory, sourceReader, null, null);
+		TransformService transformServiceNoSchema = new TransformServiceXsl(commit, lookup, lookupReporting, repoLookup,
+				transformerServiceFactory, sourceReader, nameFactory, null);
 		Map<String, String> params = new HashMap<>();
 		params.put("SchemaValidate", "true");
 
