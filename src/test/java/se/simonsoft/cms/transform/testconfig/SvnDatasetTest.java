@@ -15,12 +15,19 @@
  */
 package se.simonsoft.cms.transform.testconfig;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.quarkus.test.common.DevServicesContext;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.inject.Provider;
 import org.apache.solr.client.solrj.SolrClient;
+import org.eclipse.microprofile.config.ConfigProvider;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.TestInstance;
 import org.tmatesoft.svn.core.io.SVNRepository;
 import se.simonsoft.cms.item.CmsRepository;
 import se.simonsoft.cms.item.RepoRevision;
@@ -33,7 +40,10 @@ import se.simonsoft.cms.xmlsource.handler.s9api.XmlSourceReaderS9api;
 import se.simonsoft.cms.xmlsource.transform.TransformerServiceFactory;
 
 /** The extensions own the servers; each test gets a fresh SVN repository and an empty Solr core. */
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public abstract class SvnDatasetTest {
+
+	private DevServicesContext devServices;
 
 	@Inject protected CmsRepository repo;
 	@Inject protected CmsCommit commit;
@@ -44,7 +54,24 @@ public abstract class SvnDatasetTest {
 	@Inject protected TransformerServiceFactory transformerServiceFactory;
 	@Inject protected XmlSourceReaderS9api sourceReader;
 	@Inject protected Provider<SVNRepository> svn;
-	@Inject @Named("repositem") protected SolrClient solr;
+	@Inject @Named("repositem") Provider<SolrClient> repositem;
+	protected SolrClient solr;
+
+	@BeforeAll
+	protected void requireManagedServices() {
+		requireManagedProperty("quarkus.solr.clients.repositem.url");
+		requireManagedProperty("quarkus.svn.hostname");
+		requireManagedProperty("quarkus.svn.port");
+		requireManagedProperty("quarkus.svn.svnadmin");
+		solr = repositem.get();
+	}
+
+	private void requireManagedProperty(String property) {
+		String managed = devServices.devServicesProperties().get(property);
+		assertTrue(managed != null && !managed.isBlank(), "No Dev Services-owned value for " + property);
+		assertEquals(managed, ConfigProvider.getConfig().getValue(property, String.class),
+				"Configured value differs from Dev Services for " + property);
+	}
 
 	@BeforeEach
 	public void loadDataset() throws Exception {
