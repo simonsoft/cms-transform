@@ -749,7 +749,7 @@ public class TransformServiceXslTest extends SvnDatasetTest {
 	}
 
 	@Test
-	public void testEmptyTransformWillBeDiscarded() throws Exception {
+	public void testEmptyTransformCreatesRevisionWithoutChangingItem() throws Exception {
 		
 		CmsItemId itemId = new CmsItemIdArg(transformTestDoc);
 		CmsItem item = lookup.getItem(itemId);
