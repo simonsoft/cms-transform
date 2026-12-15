@@ -37,9 +37,7 @@ import se.simonsoft.cms.xmlsource.handler.s9api.XmlSourceReaderS9api;
 import se.simonsoft.cms.xmlsource.transform.TransformerServiceFactory;
 
 /**
- * Repository-bound services live in the caller's request context, also for background jobs.
- * The application supplies repository selection, global reads, JSON and schema validation.
- * Operation results and validation state are created inside each transform/import invocation.
+ * Wires the test application's transform services and commands to its request-scoped repository.
  */
 public class TransformProducer {
 
