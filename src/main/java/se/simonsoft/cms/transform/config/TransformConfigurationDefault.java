@@ -19,8 +19,8 @@ import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import io.smallrye.common.annotation.Identifier;
 import jakarta.inject.Inject;
-import jakarta.inject.Named;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,7 +46,7 @@ public class TransformConfigurationDefault implements TransformConfiguration {
 
 	@Inject
 	public TransformConfigurationDefault(
-			@Named("global") CmsRepositoryLookup repositoryLookup,
+			@Identifier("global") CmsRepositoryLookup repositoryLookup,
 			ObjectReader reader
 			) {
 		

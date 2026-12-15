@@ -19,9 +19,9 @@ import java.util.Map;
 
 import com.fasterxml.jackson.databind.ObjectReader;
 import com.fasterxml.jackson.databind.ObjectWriter;
+import io.smallrye.common.annotation.Identifier;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.enterprise.inject.Produces;
-import jakarta.inject.Named;
 import se.simonsoft.cms.item.CmsRepository;
 import se.simonsoft.cms.item.commit.CmsCommit;
 import se.simonsoft.cms.item.info.CmsItemLookup;
@@ -53,7 +53,7 @@ public class TransformProducer {
 
 	@Produces
 	@RequestScoped
-	public TransformConfiguration createConfiguration(@Named("global") CmsRepositoryLookup lookup, ObjectReader reader) {
+	public TransformConfiguration createConfiguration(@Identifier("global") CmsRepositoryLookup lookup, ObjectReader reader) {
 		return new TransformConfigurationDefault(lookup, reader);
 	}
 

@@ -98,7 +98,7 @@ public class TestTransformProducer {
 		return new TestTransformSchemaService(processor);
 	}
 
-	@Produces @Singleton @Named("global") @Identifier("global")
+	@Produces @Singleton @Identifier("global")
 	CmsRepositoryLookup globalLookup(CmsRepositoryLookup lookup) {
 		return lookup;
 	}
